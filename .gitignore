@@ -1,0 +1,26 @@
+# Vivado generated directories
+.Xil/
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.ip_user_files/
+
+# Vivado temporary files
+*.jou
+*.log
+*.str
+*.backup
+*.wdb
+*.dcp
+*.bit
+*.ltx
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Windows generated files
+Thumbs.db
+Desktop.ini

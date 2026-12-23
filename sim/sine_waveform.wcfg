@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="sinegen_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="sinegen_tb" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000000 ms"></ZoomStartTime>
+      <ZoomEndTime time="4.000000001 ms"></ZoomEndTime>
+      <Cursor1Time time="1.566515000 ms"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="96"></NameColumnWidth>
+      <ValueColumnWidth column_width="72"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="6" />
+   <wvobject fp_name="/sinegen_tb/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/sinegen_tb/M" type="array">
+      <obj_property name="ElementShortName">M[31:0]</obj_property>
+      <obj_property name="ObjectShortName">M[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/sinegen_tb/dac_out" type="logic">
+      <obj_property name="ElementShortName">dac_out</obj_property>
+      <obj_property name="ObjectShortName">dac_out</obj_property>
+   </wvobject>
+   <wvobject fp_name="/sinegen_tb/y" type="other">
+      <obj_property name="ElementShortName">y</obj_property>
+      <obj_property name="ObjectShortName">y</obj_property>
+   </wvobject>
+   <wvobject fp_name="/sinegen_tb/v_out" type="other">
+      <obj_property name="ElementShortName">v_out</obj_property>
+      <obj_property name="ObjectShortName">v_out</obj_property>
+   </wvobject>
+   <wvobject fp_name="/sinegen_tb/v_out_mv" type="array">
+      <obj_property name="ElementShortName">v_out_mv[15:0]</obj_property>
+      <obj_property name="ObjectShortName">v_out_mv[15:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+   </wvobject>
+</wave_config>
