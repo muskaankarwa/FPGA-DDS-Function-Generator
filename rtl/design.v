@@ -4,7 +4,9 @@
 module sinegen(
     input clk,
     input [31:0] M,
-    output dac_out
+    input wave_sel,
+    output dac_out,
+    output square_out
     );
     
     // Phase accumulator
@@ -29,10 +31,10 @@ module sinegen(
         square_w <= phase[31] ? 12'd0 : 12'd4095;
     end
     
-    // Sample register (MODIFIED)
+    // Sample register
     reg [11:0] sample = 12'd0;
     always @(posedge clk) begin
-        sample <= square_w;
+        sample <= wave_sel? square_w : sine_w;
     end
     
     // Delta-Sigma DAC
@@ -43,5 +45,6 @@ module sinegen(
     end
 
     assign dac_out = acc[12];
+    assign square_out = square_w[11];
     
 endmodule
