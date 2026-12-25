@@ -1,24 +1,5 @@
-`timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 12.10.2026 17:16:52
-// Design Name: 
-// Module Name: sinegen
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
 
+`timescale 1ns / 1ps
 
 module sinegen(
     input clk,
@@ -26,11 +7,14 @@ module sinegen(
     output dac_out
     );
     
+    // Phase accumulator
     reg [31:0] phase = 32'd0;
   
     always @(posedge clk) begin
         phase <= phase + M;
     end
+
+    // Sine wave generation
     reg [11:0] sine_rom [0:1023];
     initial $readmemh("sine.mem", sine_rom);
     
@@ -39,16 +23,25 @@ module sinegen(
         sine_w <= sine_rom[phase[31:22]];
     end
     
-    reg [11:0] sample = 12'd0;
+    // Square wave generation (NEW)
+    reg [11:0] square_w = 12'd0;
     always @(posedge clk) begin
-        sample <= sine_w;
+        square_w <= phase[31] ? 12'd0 : 12'd4095;
     end
     
+    // Sample register (MODIFIED)
+    reg [11:0] sample = 12'd0;
+    always @(posedge clk) begin
+        sample <= square_w;
+    end
+    
+    // Delta-Sigma DAC
     reg [12:0] acc = 13'd0;
     
     always @(posedge clk) begin
         acc <= acc[11:0] + sample;
     end
+
     assign dac_out = acc[12];
     
 endmodule
