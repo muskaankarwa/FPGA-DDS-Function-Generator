@@ -1,151 +1,154 @@
-# FPGA-Based DDS Function Generator
 
-![Verilog](https://img.shields.io/badge/HDL-Verilog-blue) ![Vivado](https://img.shields.io/badge/Vivado-2024.2-orange) ![FPGA](https://img.shields.io/badge/FPGA-Artix--7-green)
+# FPGA-Based Multi-Waveform Function Generator
 
-## Overview
+![HDL](https://img.shields.io/badge/HDL-Verilog-blue)
+![Vivado](https://img.shields.io/badge/Vivado-2024.2-orange)
+![FPGA](https://img.shields.io/badge/FPGA-Artix--7-green)
 
-A programmable sine wave generator based on Direct Digital Synthesis (DDS), designed in Verilog for an Artix-7 FPGA. The architecture combines a 32-bit phase accumulator, a sine lookup table and a first-order delta-sigma modulator to produce a single-bit pulse-density-modulated output.
+A configurable FPGA-based function generator using **Direct Digital Synthesis (DDS)** to generate four waveforms: **Sine, Square, Sawtooth, and Triangle**.
 
-The design has been verified through behavioral simulation, synthesis, implementation and static timing analysis in Vivado 2024.2. Analog waveform reconstruction is modeled in the testbench; physical hardware validation is pending.
+Implemented in Verilog HDL for the **Digilent Arty A7 (Artix-7)** FPGA development board, the design uses a 32-bit phase accumulator, waveform generation logic, and a first-order delta-sigma modulator to produce a single-bit output stream.
 
-## Key Features
+---
 
-- 32-bit phase accumulator with programmable frequency tuning word
-- 1024 × 12-bit sine lookup table
-- First-order delta-sigma DAC architecture
-- 100 MHz system clock
-- Theoretical frequency resolution of 0.02328 Hz
-- Behavioral RC low-pass filter for waveform reconstruction
-- Resource-efficient FPGA implementation
+## 1. Key Features
 
-## System Architecture
+- Generation of four selectable waveforms: sine, square, sawtooth, and triangle.
+- 32-bit phase accumulator for DDS-based frequency control.
+- 2-bit waveform selection.
+- 1024-entry ROM lookup table for sine wave generation.
+- First-order delta-sigma modulation for single-bit output.
+- Separate direct digital output for the square wave.
+- Functional simulation, synthesis, and timing analysis using AMD Vivado.
+
+## 2. Simulation Results
+
+All four waveforms were simulated and verified using a Verilog testbench.
+
+| `wave_sel` | Waveform |
+|:---:|---|
+| `00` | Sine |
+| `01` | Square |
+| `10` | Sawtooth |
+| `11` | Triangle |
+
+![Simulation Results - All Four Waveforms](docs/all_waveforms.png)
+
+The testbench also includes an RC filter model to demonstrate the recovery of an approximate analogue waveform from the delta-sigma output stream.
+
+## 3. System Architecture
+
+The design follows a Direct Digital Synthesis architecture.
+
+**Main processing stages:**
+
+1. **Phase Accumulator:** A 32-bit accumulator increments its phase value using the frequency control word `M`.
+2. **Waveform Generation:** The phase value is used to generate the selected waveform. Sine generation uses a ROM lookup table, while the other waveforms use phase-based digital logic.
+3. **Waveform Selector:** A 2-bit input selects one of the four generated waveforms.
+4. **Delta-Sigma Modulator:** Converts the selected 12-bit sample into a single-bit output stream.
+5. **Low-Pass Filter:** An external analogue filter can smooth the output stream to recover the waveform.
+
+### Block Diagram
 
 ```mermaid
 flowchart TD
-    M[Frequency tuning word M] --> P[32-bit phase accumulator]
-    P --> A[10 most significant bits]
-    A --> R[1024 x 12-bit sine ROM]
-    R --> S[Sample register]
-    S --> D[First-order delta-sigma modulator]
-    D --> O[Single-bit PDM output]
-    O --> F[RC low-pass filter model]
-    F --> V[Reconstructed sine wave]
+    A[Clock Input] --> B[32-bit Phase Accumulator]
+    M[Frequency Control Word M] --> B
+    B --> C[Waveform Generation]
+    C --> D[Sine ROM]
+    C --> E[Square Generator]
+    C --> F[Sawtooth Generator]
+    C --> G[Triangle Generator]
+    D --> H[2-bit Waveform Selector]
+    E --> H
+    F --> H
+    G --> H
+    S[wave_sel] --> H
+    H --> I[Delta-Sigma Modulator]
+    I --> J[Single-bit Output]
+    J --> K[External Low-Pass Filter]
 ```
 
-The phase accumulator advances by the tuning word on every rising clock edge. Its ten most significant bits address the sine ROM. The resulting amplitude samples are registered and converted into a single-bit pulse-density stream. The simulated low-pass filter reconstructs the waveform.
+### Frequency Control
 
-## Frequency Calculation
+The output frequency is determined by the frequency control word:
 
-$$
-f_{out}=\frac{M f_{clk}}{2^{32}}
-$$
+\[
+f_{out}=\frac{M \times f_{clk}}{2^{32}}
+\]
 
-For a 100 MHz clock and a desired output of 1 kHz:
+Where:
 
-$$
-M=\frac{1000\times 2^{32}}{100\times10^6}\approx42950
-$$
+- \(f_{out}\) is the output frequency.
+- \(M\) is the frequency control word.
+- \(f_{clk}\) is the input clock frequency.
 
-The theoretical frequency resolution is:
+For a 100 MHz clock and `M = 42950`, the theoretical output frequency is approximately **1 kHz**.
 
-$$
-\Delta f=\frac{100\times10^6}{2^{32}}\approx0.02328\ \text{Hz}
-$$
+## 4. Implementation Results
 
-## Design Specifications
+The design was synthesized using **AMD Vivado 2024.2**. The following results document the synthesized hardware structure, FPGA resource utilization, and timing performance.
 
-| Parameter | Specification |
-|---|---|
-| Target FPGA | Artix-7 |
-| HDL | Verilog |
-| Development tool | Vivado 2024.2 |
-| System clock | 100 MHz |
-| Phase accumulator | 32 bits |
-| ROM address width | 10 bits |
-| Sine ROM | 1024 × 12 bits |
-| DAC | First-order delta-sigma |
-| Simulated output | Approximately 1 kHz |
-| Simulation duration | 4 ms |
+### RTL Schematic
 
-## Simulation Results
+The synthesized schematic shows the hardware structure of the complete four-waveform design.
 
-With a tuning word of 42950, the reconstructed output exhibits approximately four sine wave cycles over 4 ms, consistent with a 1 kHz output.
+![RTL Schematic](docs/rtl_schematic_all_waveforms.png)
 
-![Sine waveform](docs/sine_waveform.png)
+### Resource Utilization
 
-## RTL Architecture
+The following report shows the FPGA resources utilized by the synthesized design.
 
-![RTL schematic](docs/rtl_schematic.png)
+![Resource Utilization](docs/resource_utilization.png)
 
-## Synthesized Design
+### Timing Analysis
 
-![Synthesized schematic](docs/synthesized_schematic.png)
+The timing summary shows the setup, hold, and pulse-width timing results.
 
-## FPGA Resource Utilization
+All user-specified timing constraints are reported as met, with **zero failing endpoints**.
 
-| Resource | Used | Available | Utilization |
-|---|---:|---:|---:|
-| Slice LUTs | 76 | 20,800 | 0.37% |
-| Slice registers | 57 | 41,600 | 0.14% |
-| Block RAM tiles | 0.5 | 50 | 1.00% |
-| Bonded I/O | 34 | 210 | 16.19% |
-| BUFGCTRL | 1 | 32 | 3.13% |
+![Timing Summary](docs/timing_summary.png)
 
-## Timing Analysis
+*Note: Resource utilization and timing results are from synthesis. Final implementation, bitstream generation, and physical hardware validation are pending.*
 
-The implemented design satisfies the specified 10 ns clock constraint (100 MHz).
-
-| Parameter | Result |
-|---|---:|
-| Worst Negative Slack (WNS) | +5.476 ns |
-| Total Negative Slack (TNS) | 0.000 ns |
-| Worst Hold Slack (WHS) | +0.219 ns |
-| Total Hold Slack (THS) | 0.000 ns |
-| Worst Pulse Width Slack | +4.500 ns |
-| Failing endpoints | 0 |
-
-![Timing summary](docs/timing_summary.png)
-
-External I/O timing and physical board operation have not yet been validated.
-
-## Repository Structure
+## 5. Repository Structure
 
 ```text
 FPGA-DDS-Function-Generator/
-├── rtl/design.v
-├── sim/testbench.v
-├── sim/sine_waveform.wcfg
-├── mem/sine.mem
-├── scripts/generator.py
-├── constraints/timing.xdc
+│
+├── rtl/
+│   └── design.v
+│
+├── mem/
+│   └── sine.mem
+│
+├── sim/
+│   └── testbench.v
+│
+├── scripts/
+│   └── generator.py
+│
+├── constraints/
+│   └── timing.xdc
+│
 ├── docs/
-├── .gitignore
+│   ├── all_waveforms.png
+│   ├── rtl_schematic_all_waveforms.png
+│   ├── resource_utilization.png
+│   ├── timing_summary.png
+│   └── [additional reports]
+│
 └── README.md
 ```
 
-## Reproducing the Project
+## 6. Future Enhancements
 
-1. Clone the repository and create an RTL project in Vivado 2024.2 targeting the Artix-7 device used in the project (`xc7a35ticsg324-1L`).
-2. Add `rtl/design.v` and `mem/sine.mem` as design sources.
-3. Add `sim/testbench.v` as a simulation source and set `sinegen_tb` as the simulation top.
-4. Run behavioral simulation for 4 ms.
-5. Display `v_out_mv` using analog waveform style and unsigned decimal radix.
-6. Add `constraints/timing.xdc` and set `sinegen` as the synthesis top.
-7. Run synthesis, implementation and timing analysis.
+- **Configurable Frequency Control:** Add physical switches or an external interface to adjust the output frequency.
+- **Amplitude Control:** Introduce adjustable waveform amplitude.
+- **External DAC Integration:** Explore DAC integration for improved analogue output quality.
+- **Hardware Validation:** Complete implementation, bitstream generation, and testing on the Arty A7.
+- **Output Analysis:** Evaluate waveform quality and frequency accuracy using an oscilloscope.
 
-## Future Enhancements
+---
 
-- Multiple-frequency verification
-- Square, triangular and sawtooth waveform generation
-- Programmable amplitude and phase control
-- FFT-based spectral analysis
-- UART-based frequency configuration
-- Physical FPGA deployment and analog output measurement
-
-## Project Status
-
-- [x] RTL design and sine lookup table generation
-- [x] Behavioral simulation and waveform reconstruction
-- [x] FPGA synthesis and resource utilization analysis
-- [x] FPGA implementation and static timing analysis
-- [ ] Physical FPGA testing
+**Developed using Verilog HDL and AMD Vivado 2024.2.**
