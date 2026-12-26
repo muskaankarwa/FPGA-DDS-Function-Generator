@@ -25,10 +25,16 @@ module sinegen(
         sine_w <= sine_rom[phase[31:22]];
     end
     
-    // Square wave generation (NEW)
+    // Square wave generation
     reg [11:0] square_w = 12'd0;
     always @(posedge clk) begin
         square_w <= phase[31] ? 12'd0 : 12'd4095;
+    end
+    
+    //Sawtooth wave generation    
+    reg [11:0] sawtooth_w = 12'd0;
+    always @(posedge clk) begin
+        sawtooth_w <= phase[31:20];
     end
     
     // Sample register
