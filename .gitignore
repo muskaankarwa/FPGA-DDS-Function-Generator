@@ -7,15 +7,20 @@
 *.gen/
 *.ip_user_files/
 
-# Vivado temporary files
+# Vivado generated files
 *.jou
 *.log
 *.str
-*.backup
 *.wdb
+*.vcd
+*.pb
+*.cache/
+*.runs/
+*.sim/
 *.dcp
-*.bit
-*.ltx
+*.hw/
+*.ip_user_files/
+.Xil/
 
 # Python generated files
 __pycache__/
