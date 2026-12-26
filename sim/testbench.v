@@ -32,7 +32,7 @@ module sinegen_tb;
         wave_sel = 2; // sawtooth wave
         #2_000_000;    
         
-        wave_sel = 3;
+        wave_sel = 3; //triangle wave
         #2_000_000; 
                    
         $finish;

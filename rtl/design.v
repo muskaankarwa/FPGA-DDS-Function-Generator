@@ -37,6 +37,12 @@ module sinegen(
         sawtooth_w <= phase[31:20];
     end
     
+    // Triangle wave generation
+    reg [11:0] triangle_w = 12'd0;
+    always @(posedge clk) begin
+        triangle_w <= phase[31] ? ~phase[30:19] : phase[30:19];
+    end
+    
     // Sample register
     reg [11:0] sample = 12'd0;
     always @(posedge clk) begin
@@ -44,7 +50,7 @@ module sinegen(
             2'b00   : sample <= sine_w;
             2'b01   : sample <= square_w;
             2'b10   : sample <= sawtooth_w;
-            2'b11   : sample <= 12'd0;
+            2'b11   : sample <= triangle_w;
          endcase
     end
     
