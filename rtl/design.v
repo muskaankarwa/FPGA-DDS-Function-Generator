@@ -4,7 +4,7 @@
 module sinegen(
     input clk,
     input [31:0] M,
-    input wave_sel,
+    input [1:0] wave_sel,
     output dac_out,
     output square_out
     );
@@ -40,7 +40,12 @@ module sinegen(
     // Sample register
     reg [11:0] sample = 12'd0;
     always @(posedge clk) begin
-        sample <= wave_sel? square_w : sine_w;
+        case (wave_sel)
+            2'b00   : sample <= sine_w;
+            2'b01   : sample <= square_w;
+            2'b10   : sample <= sawtooth_w;
+            2'b11   : sample <= 12'd0;
+         endcase
     end
     
     // Delta-Sigma DAC

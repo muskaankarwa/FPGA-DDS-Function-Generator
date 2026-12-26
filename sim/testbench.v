@@ -3,7 +3,7 @@
 module sinegen_tb;
 
     reg clk = 0;
-    reg wave_sel = 0;
+    reg [1:0] wave_sel;
     reg [31:0] M;
     wire dac_out;
     wire square_out;
@@ -27,7 +27,14 @@ module sinegen_tb;
         #2_000_000;
     
         wave_sel = 1; //square wave
-        #2_000_000;                   
+        #2_000_000;    
+        
+        wave_sel = 2; // sawtooth wave
+        #2_000_000;    
+        
+        wave_sel = 3;
+        #2_000_000; 
+                   
         $finish;
     end
 
