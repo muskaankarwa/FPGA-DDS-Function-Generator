@@ -69,21 +69,21 @@ flowchart TD
     J --> K[External Low-Pass Filter]
 ```
 
+
 ### Frequency Control
 
-The output frequency is determined by the frequency control word:
+The output frequency is determined by the 32-bit phase accumulator's tuning word.
 
-\[
-f_{out}=\frac{M \times f_{clk}}{2^{32}}
-\]
+![Frequency Calculation](docs/frequency_calculation.png)
 
 Where:
 
-- \(f_{out}\) is the output frequency.
-- \(M\) is the frequency control word.
-- \(f_{clk}\) is the input clock frequency.
+- **M** is the tuning word (frequency control word) that determines the phase increment per clock cycle.
+- **f_clk** is the input clock frequency supplied to the FPGA (100 MHz).
+- **f_out** is the resulting output waveform frequency.
 
-For a 100 MHz clock and `M = 42950`, the theoretical output frequency is approximately **1 kHz**.
+For a 100 MHz clock and a tuning word of `42950`, the theoretical output frequency is approximately **1000.0076 Hz (1 kHz)**.
+
 
 ## 4. Implementation Results
 
